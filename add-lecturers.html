@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Lecturer</title>
+
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #2c3e50;
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: #2c3e50;
+      color: #f1c40f;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    .form-box {
+      background: #f9f9f9;
+      padding: 2rem 3rem;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+      width: 400px;
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-top: 5px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .add-course-btn {
+      background-color: #f1c40f;
+      color: #2c3e50;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .add-course-btn:hover {
+      background-color: #d4ac0d;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 1.5rem;
+      background: #2c3e50;
+      color: #f1c40f;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #34495e;
+    }
+
+    #message {
+      margin-top: 1rem;
+      font-size: 14px;
+      min-height: 20px;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 style="font-family: Cambria;">Add Lecturer</h1>
+    <a href="Admin_dashboard.html" style="color:white; text-decoration:none;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="white" viewBox="0 0 24 24">
+        <path d="M12 3l10 9h-3v9h-6v-6H11v6H5v-9H2z"/>
+      </svg>
+    </a>
+  </header>
+
+  <div class="container">
+    <div class="form-box">
+      <form id="lecturerForm">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="Enter lecturer's full name" required />
+
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="Enter email address" required />
+
+        <label for="department">Department</label>
+        <input type="text" id="department" placeholder="Enter department" required />
+
+        <label>Courses</label>
+        <div id="coursesContainer">
+          <input type="text" class="courseInput" placeholder="E.g. CSC101" required />
+        </div>
+        <button type="button" class="add-course-btn" onclick="addCourseField()">+ Add Course</button>
+
+        <button type="submit">Add Lecturer</button>
+      </form>
+
+      <p id="message"></p>
+    </div>
+  </div>
+
+  <script>
+    // ✅ Add a new course input dynamically
+    function addCourseField() {
+      const container = document.getElementById("coursesContainer");
+      const newInput = document.createElement("input");
+      newInput.type = "text";
+      newInput.className = "courseInput";
+      newInput.placeholder = "E.g. CSC202";
+      newInput.required = true;
+      container.appendChild(newInput);
+    }
+
+    // ✅ Handle lecturer submission
+    document.getElementById("lecturerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const department = document.getElementById("department").value.trim();
+      const courseInputs = document.querySelectorAll(".courseInput");
+      const courses = Array.from(courseInputs).map(input => input.value.trim()).filter(Boolean);
+      const message = document.getElementById("message");
+
+      if (name && email && department && courses.length > 0) {
+        const addedLecturers = JSON.parse(localStorage.getItem("addedLecturers")) || [];
+
+        // ✅ Check for duplicates
+        const duplicate = addedLecturers.find(l => l.email.toLowerCase() === email.toLowerCase());
+        if (duplicate) {
+          message.style.color = "#e74c3c";
+          message.textContent = "⚠️ Lecturer with this email already exists!";
+          return;
+        }
+
+        // ✅ Create lecturer object
+        const lecturer = {
+          id: "A" + String(addedLecturers.length + 1).padStart(3, "0"),
+          name,
+          email,
+          department,
+          courses
+        };
+
+        // ✅ Save lecturer
+        addedLecturers.push(lecturer);
+        localStorage.setItem("addedLecturers", JSON.stringify(addedLecturers));
+
+        // ✅ Success message
+        message.style.color = "#27ae60";
+        message.style.animation = "fade 0.5s";
+        message.textContent = `✅ Lecturer "${name}" added successfully!`;
+
+        // ✅ Reset form
+        document.getElementById("lecturerForm").reset();
+
+        // Reset to one course input only
+        const container = document.getElementById("coursesContainer");
+        container.innerHTML = '<input type="text" class="courseInput" placeholder="E.g. CSC101" required />';
+      } else {
+        message.style.color = "#e74c3c";
+        message.style.animation = "fade 0.5s";
+        message.textContent = "⚠️ Please fill in all fields and at least one course.";
+      }
+    });
+  </script>
+
+</body>
+</html>

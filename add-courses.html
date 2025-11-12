@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Tourney:wght@400;600&display=swap" rel="stylesheet">
+  <title>Add Courses</title>
+
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #2c3e50;
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: #2c3e50;
+      color: #f1c40f;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    .form-box {
+      background: #f9f9f9;
+      padding: 2rem 3rem;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+      width: 400px;
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-top: 5px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 1.5rem;
+      background: #2c3e50;
+      color: #f1c40f;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #34495e;
+    }
+
+    #message {
+      margin-top: 1rem;
+      font-size: 14px;
+      min-height: 20px;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .course-list {
+  width: 80%;
+  max-width: 800px;
+  background: #f9f9f9;
+  border-radius: 15px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  padding: 1rem 2rem;
+}
+
+.course-list h2 {
+  text-align: center;
+  color: #2c3e50;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+th, td {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+
+th {
+  background-color: #2c3e50;
+  color: #f1c40f;
+}
+
+.delete-btn {
+  background: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.delete-btn:hover {
+  background: #c0392b;
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1 style="font-family: 'Tourney', cursive;">Add Course</h1>
+    <a href="welcome.html" style="color:white; text-decoration:none;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="white" viewBox="0 0 24 24">
+        <path d="M12 3l10 9h-3v9h-6v-6H11v6H5v-9H2z"/>
+      </svg>
+    </a>
+  </header>
+
+  <!-- Form -->
+  <div class="container">
+    <div class="form-box">
+      <form id="courseForm">
+        <label for="code">Course Code</label>
+        <input type="text" id="code" placeholder="e.g. CSC101" required />
+
+        <label for="title">Course Title</label>
+        <input type="text" id="title" placeholder="e.g. Introduction to Computing" required />
+
+        <label for="department">Department</label>
+        <input type="text" id="department" placeholder="e.g. Computer Science" required />
+
+        <label for="level">Level</label>
+        <select id="level" required>
+          <option value="">-- Select Level --</option>
+          <option value="100">100 Level</option>
+          <option value="200">200 Level</option>
+          <option value="300">300 Level</option>
+          <option value="400">400 Level</option>
+        </select>
+
+        <button type="submit">Add Course</button>
+      </form>
+
+      <p id="message"></p>
+    </div>
+    <!-- Course List Display -->
+<div class="course-list">
+  <h2>Registered Courses</h2>
+  <table id="courseTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Code</th>
+        <th>Title</th>
+        <th>Department</th>
+        <th>Level</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="courseTableBody">
+      <!-- Dynamically loaded -->
+    </tbody>
+  </table>
+</div>
+
+  </div>
+<script>
+  document.addEventListener("DOMContentLoaded", loadCourses);
+
+  // ✅ Handle Add Course form submission
+  document.getElementById("courseForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const code = document.getElementById("code").value.trim();
+    const title = document.getElementById("title").value.trim();
+    const department = document.getElementById("department").value.trim();
+    const level = document.getElementById("level").value.trim();
+    const message = document.getElementById("message");
+
+    if (code && title && department && level) {
+      let courses = JSON.parse(localStorage.getItem("courses")) || [];
+
+      // ✅ Create new course with next sequential ID
+      const course = {
+        id: "C" + String(courses.length + 1).padStart(3, "0"),
+        code,
+        title,
+        department,
+        level
+      };
+
+      courses.push(course);
+      localStorage.setItem("courses", JSON.stringify(courses));
+
+      // ✅ Refresh course list
+      loadCourses();
+
+      // ✅ Success message
+      message.style.color = "#27ae60";
+      message.style.animation = "fade 0.5s";
+      message.textContent = `✅ Course "${code}" added successfully!`;
+
+      // ✅ Reset form
+      document.getElementById("courseForm").reset();
+    } else {
+      message.style.color = "#e74c3c";
+      message.style.animation = "fade 0.5s";
+      message.textContent = "⚠️ Please fill in all fields.";
+    }
+  });
+
+  // ✅ Load and display all courses
+  function loadCourses() {
+    const courses = JSON.parse(localStorage.getItem("courses")) || [];
+    const tableBody = document.getElementById("courseTableBody");
+    tableBody.innerHTML = "";
+
+    if (courses.length === 0) {
+      tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No courses added yet.</td></tr>`;
+      return;
+    }
+
+    courses.forEach((course, index) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${course.id}</td>
+        <td>${course.code}</td>
+        <td>${course.title}</td>
+        <td>${course.department}</td>
+        <td>${course.level}</td>
+        <td><button class="delete-btn" onclick="deleteCourse(${index})">Delete</button></td>
+      `;
+      tableBody.appendChild(row);
+    });
+  }
+
+  // ✅ Delete a course and reindex remaining ones
+  function deleteCourse(index) {
+    let courses = JSON.parse(localStorage.getItem("courses")) || [];
+    const deletedCourse = courses[index].code;
+
+    if (confirm(`Are you sure you want to delete course "${deletedCourse}"?`)) {
+      courses.splice(index, 1);
+
+      // ✅ Reindex IDs (so they remain sequential)
+      courses = courses.map((course, i) => ({
+        ...course,
+        id: "C" + String(i + 1).padStart(3, "0")
+      }));
+
+      localStorage.setItem("courses", JSON.stringify(courses));
+      loadCourses();
+
+      const message = document.getElementById("message");
+      message.style.color = "#e74c3c";
+      message.style.animation = "fade 0.5s";
+      message.textContent = `🗑️ Course "${deletedCourse}" deleted successfully!`;
+    }
+  }
+</script>
+
+</body>
+</html>

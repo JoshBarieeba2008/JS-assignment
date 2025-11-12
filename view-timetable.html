@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Tourney:wght@400;600&display=swap" rel="stylesheet">
+  <title>View Timetable</title>
+
+  <style>
+    body {
+      background-color: #f7f7f7;
+      color: #2c3e50;
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+    }
+
+    header {
+      background-color: #2c3e50;
+      color: #f1c40f;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      font-family: Cambria;
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 2rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #34495e;
+    }
+
+    .no-data {
+      text-align: center;
+      color: #e74c3c;
+      font-weight: bold;
+      margin-top: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1.5rem;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    th {
+      background-color: #2c3e50;
+      color: #f1c40f;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    .actions {
+      text-align: right;
+      margin-bottom: 1rem;
+    }
+
+    button {
+      background: #2c3e50;
+      color: #f1c40f;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-left: 10px;
+    }
+
+    button:hover {
+      background: #34495e;
+    }
+
+    button.danger {
+      background: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 style="font-family: 'Tourney', cursive;">View Timetable</h1>
+    <a href="welcome.html" style="color:white; text-decoration:none;">🏠 Home</a>
+  </header>
+
+  <div class="container">
+    <h2>Generated Timetable</h2>
+
+    <div class="actions">
+      <button id="downloadPdfBtn">📥 Download as PDF</button>
+      <button id="clearTimetableBtn" class="danger">🗑️ Clear Timetable</button>
+    </div>
+
+    <div id="timetableContainer"></div>
+    <p id="noData" class="no-data" style="display:none;">⚠️ No timetable found. Please generate one first.</p>
+  </div>
+
+  <!-- jsPDF + AutoTable plugin -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+  <script>
+    const timetableContainer = document.getElementById("timetableContainer");
+    const noData = document.getElementById("noData");
+    const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+    const clearTimetableBtn = document.getElementById("clearTimetableBtn");
+
+    const timetableData = JSON.parse(localStorage.getItem("generatedTimetable")) || {};
+
+    if (Object.keys(timetableData).length === 0) {
+      noData.style.display = "block";
+      downloadPdfBtn.disabled = true;
+      clearTimetableBtn.disabled = true;
+    } else {
+      renderTimetable(timetableData);
+    }
+
+    // ✅ Render timetable with Group column
+    function renderTimetable(timetable) {
+      timetableContainer.innerHTML = "";
+      for (const day of Object.keys(timetable)) {
+        const classes = timetable[day] || [];
+        let html = `<h3 style="margin-top:2rem;">${day}</h3>`;
+        html += `<table class="day-table" data-day="${day}">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Course</th>
+                      <th>Lecturer</th>
+                      <th>Room</th>
+                      <th>Group</th>
+                    </tr>
+                  </thead>
+                  <tbody>`;
+
+        classes.forEach(cls => {
+          html += `<tr>
+                    <td>${cls.time}</td>
+                    <td>${cls.course}</td>
+                    <td>${cls.lecturer}</td>
+                    <td>${cls.room}</td>
+                    <td>${cls.group || '-'}</td>
+                   </tr>`;
+        });
+
+        html += `</tbody></table>`;
+        timetableContainer.innerHTML += html;
+      }
+    }
+
+    // ✅ Download as PDF with Group column included
+    downloadPdfBtn.addEventListener("click", () => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "pt", format: "a4" });
+
+      doc.setFontSize(18);
+      doc.setFont("helvetica", "bold");
+      doc.text("Generated Timetable", 40, 40);
+
+      let y = 70;
+      const dayTables = Array.from(timetableContainer.querySelectorAll("table.day-table"));
+
+      if (dayTables.length === 0) {
+        alert("No timetable to export.");
+        return;
+      }
+
+      dayTables.forEach((table, idx) => {
+        const day = table.getAttribute("data-day") || `Day ${idx + 1}`;
+        doc.setFontSize(12);
+        doc.setFont("helvetica", "bold");
+        doc.text(day, 40, y);
+        y += 18;
+
+        doc.autoTable({
+          html: table,
+          startY: y,
+          theme: "grid",
+          headStyles: { fillColor: [44, 62, 80], textColor: [241, 196, 15] },
+          styles: { font: "helvetica", fontSize: 10, cellPadding: 6 },
+          margin: { left: 40, right: 40 },
+          didDrawPage: (data) => {
+            y = data.cursor.y + 10;
+          }
+        });
+
+        y += 6;
+      });
+
+      doc.save("Generated_Timetable.pdf");
+    });
+
+    clearTimetableBtn.addEventListener("click", () => {
+      if (!confirm("Are you sure you want to delete the generated timetable?")) return;
+      localStorage.removeItem("generatedTimetable");
+      timetableContainer.innerHTML = "";
+      noData.style.display = "block";
+      downloadPdfBtn.disabled = true;
+      clearTimetableBtn.disabled = true;
+      alert("Timetable cleared.");
+    });
+  </script>
+
+</body>
+</html>

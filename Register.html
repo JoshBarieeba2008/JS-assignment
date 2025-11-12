@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Tourney:wght@400;600&display=swap" rel="stylesheet">
+  <title>Lecturer Registration - Timetable Generator</title>
+</head>
+<body style="margin:0; font-family: Arial, sans-serif; background-color:#f4f4f4;">
+
+  <!-- Header -->
+  <header style="display:flex; align-items:center; justify-content:space-between; background-color:#2c3e50; color:white; padding:10px 20px; overflow:hidden; position:relative;">
+    <div style="display:flex; align-items:center;">
+      <h2 style="margin:0; font-family: Cambria;">Timetable Generator</h2>
+    </div>
+
+    <div style="flex:1; overflow:hidden; white-space:nowrap; position:relative; height:24px; margin:0 20px;">
+      <span id="movingText" style="position:absolute; left:-100%; font-weight:bold; color:#f1c40f;">
+        Lecturer Registration — Join the Timetable System Today!
+      </span>
+    </div>
+
+    <script>
+      (function() {
+        const text = document.getElementById('movingText');
+        let pos = -text.offsetWidth;
+        function moveText() {
+          pos += 2;
+          if (pos > window.innerWidth) pos = -text.offsetWidth;
+          text.style.left = pos + 'px';
+          requestAnimationFrame(moveText);
+        }
+        moveText();
+      })();
+    </script>
+  </header>
+
+  <!-- Registration Form -->
+  <div style="display:flex; justify-content:center; align-items:center; height:80vh;">
+    <form id="registerForm" style="background:white; padding:40px; border-radius:10px;margin-top: 10px; box-shadow:0 0 10px rgba(0,0,0,0.1); width:350px; text-align:center;">
+      
+      <img src="logo.jpg" alt="Logo" style="height:100px; width:100px; border-radius: 15px; margin-bottom:15px; margin-top: 20px;">
+      <h2 style="margin-bottom:25px; font-family: 'Tourney', cursive;">Lecturer Registration</h2>
+
+      <label for="name" style="display:block; margin-bottom:5px; font-family: Verdana, sans-serif;">Full Name</label>
+      <input type="text" id="name" placeholder="Enter Full Name"
+        style="width:100%; padding:8px; margin-bottom:15px; border:1px solid #ccc; border-radius:5px;">
+
+      <label for="lecturer_id" style="display:block; margin-bottom:5px; font-family: Verdana, sans-serif;">Lecturer ID</label>
+      <input type="text" id="lecturer_id" placeholder="Enter Lecturer ID"
+        style="width:100%; padding:8px; margin-bottom:15px; border:1px solid #ccc; border-radius:5px;">
+
+      <label for="department" style="display:block; margin-bottom:5px; font-family: Verdana, sans-serif;">Department</label>
+      <input type="text" id="department" placeholder="Enter Department"
+        style="width:100%; padding:8px; margin-bottom:15px; border:1px solid #ccc; border-radius:5px;">
+
+      <label for="password" style="display:block; margin-bottom:5px; font-family:'Courier New', monospace;">Password</label>
+      <input type="password" id="password" placeholder="Enter Password"
+        style="width:100%; padding:8px; margin-bottom:20px; border:1px solid #ccc; border-radius:5px;">
+
+      <button type="button" onclick="registerLecturer()"
+        style="width:100%; background-color:#2c3e50; color:white; border:none; padding:10px; border-radius:5px; cursor:pointer;">
+        Register
+      </button>
+        <p style="display:block; margin-bottom:5px; font-family: Verdana, sans-serif;">I have an account <a href="index.html" style="color: #f1c40f; text-decoration: none;">Login</a></p>
+    </form>
+  </div>
+
+  <script>
+    function registerLecturer() {
+      const name = document.getElementById('name').value.trim();
+      const lecturer_id = document.getElementById('lecturer_id').value.trim();
+      const department = document.getElementById('department').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      if (!name || !lecturer_id || !department || !password) {
+        alert('⚠️ Please fill in all fields.');
+        return;
+      }
+
+      // ✅ Use the same key as the login page
+      let registeredLecturers = JSON.parse(localStorage.getItem('registeredLecturers')) || [];
+
+      // Check if lecturer ID already exists
+      const exists = registeredLecturers.find(lec => lec.lecturer_id === lecturer_id);
+      if (exists) {
+        alert('⚠️ Lecturer ID already registered!');
+        return;
+      }
+
+      // Add new lecturer
+      const newLecturer = { name, lecturer_id, department, password };
+      registeredLecturers.push(newLecturer);
+
+      // Save updated list to localStorage
+      localStorage.setItem('registeredLecturers', JSON.stringify(registeredLecturers));
+
+      alert('✅ Registration successful! Redirecting to login...');
+      window.location.href = 'index.html'; 
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Tourney:wght@400;600&display=swap" rel="stylesheet">
+  <title>Generate Timetable</title>
+  <style>
+    body {
+      background-color: #ffffff;
+      color: #2c3e50;
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: #2c3e50;
+      color: #f1c40f;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-family: Cambria;
+    }
+
+    .container {
+      flex: 1;
+      max-width: 900px;
+      margin: 2rem auto;
+      background: #f9f9f9;
+      padding: 2rem 3rem;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #34495e;
+    }
+
+    label {
+      font-weight: bold;
+      margin-top: 1rem;
+      display: block;
+    }
+
+    select, input[type="time"], input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .days {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    .days label {
+      font-weight: normal;
+    }
+
+    .entry {
+      background: white;
+      padding: 1rem;
+      border-radius: 10px;
+      margin-top: 1rem;
+      box-shadow: 0 0 8px rgba(0,0,0,0.05);
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      margin-top: 2rem;
+      gap: 15px;
+    }
+
+    button {
+      background: #2c3e50;
+      color: #f1c40f;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #34495e;
+    }
+
+    button.secondary {
+      background: #16a085;
+      color: #fff;
+    }
+
+    #message {
+      text-align: center;
+      margin-top: 1rem;
+      font-weight: bold;
+      min-height: 20px;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 style="font-family: 'Tourney', cursive;">Generate Timetable</h1>
+    <a href="welcome.html" style="color:white; text-decoration:none;"> Home</a>
+  </header>
+
+  <div class="container">
+    <h2>Timetable Builder</h2>
+
+    <form id="timetableForm">
+      <div id="entries"></div>
+
+      <div class="buttons">
+        <button type="button" class="secondary" id="addEntryBtn">➕ Add Another Class</button>
+        <button type="submit">💾 Generate Timetable</button>
+      </div>
+    </form>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    // ✅ Load stored data safely
+    const courses =
+      JSON.parse(localStorage.getItem("courses")) ||
+      JSON.parse(localStorage.getItem("addedCourses")) ||
+      JSON.parse(localStorage.getItem("registeredCourses")) ||
+      [];
+
+    const lecturers = (JSON.parse(localStorage.getItem("addedLecturers")) || []).filter(l =>
+      l && typeof l === "object" && l.name && l.department
+    );
+    const rooms = JSON.parse(localStorage.getItem("addedRooms")) || [];
+
+    const entriesDiv = document.getElementById("entries");
+    const message = document.getElementById("message");
+    const addEntryBtn = document.getElementById("addEntryBtn");
+
+    // Add first entry on load
+    addEntry();
+
+    addEntryBtn.addEventListener("click", () => addEntry());
+
+    function addEntry() {
+      const div = document.createElement("div");
+      div.classList.add("entry");
+      div.innerHTML = `
+        <label>Days of the Week:</label>
+        <div class="days">
+          ${["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].map(day => `
+            <label><input type="checkbox" name="days" value="${day}"> ${day}</label>
+          `).join('')}
+        </div>
+
+        <label>Course:</label>
+        <select name="course" required>
+          <option value="">-- Select Course --</option>
+          ${courses.map(c => `<option value="${c.title}">${c.code} - ${c.title}</option>`).join('')}
+        </select>
+
+        <label>Lecturer:</label>
+        <select name="lecturer" required>
+          <option value="">-- Select Lecturer --</option>
+          ${lecturers.map(l => `<option value="${l.name}">${l.name}</option>`).join('')}
+        </select>
+
+        <label>Room:</label>
+        <select name="room" required>
+          <option value="">-- Select Room --</option>
+          ${rooms.map(r => `<option value="${r.roomName}">${r.roomName}</option>`).join('')}
+        </select>
+
+        <label>Group:</label>
+        <input type="text" name="group" placeholder="e.g. Software Engineering Group B" required />
+
+        <label>Start Time:</label>
+        <input type="time" name="startTime" required />
+
+        <label>End Time:</label>
+        <input type="time" name="endTime" required />
+      `;
+      entriesDiv.appendChild(div);
+    }
+
+    document.getElementById("timetableForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const entries = Array.from(document.querySelectorAll(".entry"));
+      const timetable = {};
+
+      entries.forEach(entry => {
+        const days = Array.from(entry.querySelectorAll("input[name='days']:checked")).map(d => d.value);
+        const course = entry.querySelector("select[name='course']").value;
+        const lecturer = entry.querySelector("select[name='lecturer']").value;
+        const room = entry.querySelector("select[name='room']").value;
+        const group = entry.querySelector("input[name='group']").value;
+        const startTime = entry.querySelector("input[name='startTime']").value;
+        const endTime = entry.querySelector("input[name='endTime']").value;
+
+        if (days.length && course && lecturer && room && group && startTime && endTime) {
+          days.forEach(day => {
+            if (!timetable[day]) timetable[day] = [];
+            timetable[day].push({
+              course,
+              lecturer,
+              room,
+              group,
+              time: `${formatTime(startTime)} - ${formatTime(endTime)}`
+            });
+          });
+        }
+      });
+
+      if (Object.keys(timetable).length === 0) {
+        showMessage("⚠️ Please complete at least one valid entry.", "error");
+        return;
+      }
+
+      localStorage.setItem("generatedTimetable", JSON.stringify(timetable));
+      showMessage("✅ Timetable successfully generated and saved!", "success");
+      document.getElementById("timetableForm").reset();
+    });
+
+    function formatTime(timeStr) {
+      const [hour, minute] = timeStr.split(":");
+      const h = parseInt(hour);
+      const suffix = h >= 12 ? "PM" : "AM";
+      const formattedHour = ((h + 11) % 12 + 1);
+      return `${formattedHour}:${minute} ${suffix}`;
+    }
+
+    function showMessage(text, type) {
+      message.style.animation = "fade 0.5s";
+      message.style.color = type === "success" ? "#27ae60" : "#e74c3c";
+      message.textContent = text;
+    }
+  </script>
+
+</body>
+</html>
